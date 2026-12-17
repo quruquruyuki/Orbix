@@ -100,6 +100,7 @@
   th { color:var(--sub); font-weight:500; }
   td.n { text-align:right; font-variant-numeric:tabular-nums; }
 </style>
+<link rel="stylesheet" href="motion.css">
 <!-- 画面の拡大を止める（2本指・ダブルタップ・入力時の自動拡大） -->
 <style>html,body{touch-action:manipulation}input,textarea,select{font-size:16px !important}</style>
 <script>["gesturestart","gesturechange"].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));</script>
@@ -113,8 +114,8 @@
   <div class="login">
     <div class="hint">自作アプリ共通の設定です。いつものアカウントでログインしてください。</div>
     <form id="loginForm">
-      <label>メールアドレス</label><input id="lEmail" type="email" autocomplete="username" required>
-      <label>パスワード</label><input id="lPass" type="password" autocomplete="current-password" required>
+      <label class="m-float"><input id="lEmail" type="email" autocomplete="username" placeholder=" " required><span>メールアドレス</span></label>
+      <label class="m-float"><input id="lPass" type="password" autocomplete="current-password" placeholder=" " required><span>パスワード</span></label>
       <div class="row"><button class="primary" style="width:100%">ログイン</button></div>
     </form>
   </div>
@@ -177,7 +178,7 @@
   </div>
 </main>
 
-<div class="toast" id="toast"></div>
+<script src="motion.js"></script>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -185,7 +186,7 @@ const SB_URL = "https://oqtyorwlrnrcyjxiassg.supabase.co";
 const FN = SB_URL + "/functions/v1/app-settings";
 const sb = supabase.createClient(SB_URL, "sb_publishable_5KRsDfHG07lsUL7uUr6zpQ_2ehucxbJ");
 const $ = id => document.getElementById(id);
-const toast = (m, ms=2500) => { const t=$("toast"); t.textContent=m; t.classList.add("show"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show"), ms); };
+const toast = (m, ms=2500, type) => Motion.toast(m, { ms, type: type || (ms >= 3500 ? "error" : "ok") });
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
 
 // アプリの一覧（id は共通設定の app 名＝リポジトリ名）。AIを使わないアプリは「開く」だけ
@@ -355,7 +356,7 @@ function render() {
 
   // 料金と残高
   const fx = get("global","usd_jpy");
-  $("fxVal").textContent = fx ? fx.value : "—";
+  Motion.bump($("fxVal"), fx ? fx.value : "—");
   $("fxAt").textContent = fx ? fmtAt(fx.updated_at) + " 更新" : "";
   const prices = PRICES();
   const tok = Object.entries(prices).filter(([, v]) => typeof v === "object");
@@ -420,11 +421,11 @@ function bindItem(el) {
   const s = get(app, key);
   if (el.classList.contains("voice")) {
     const sel = el.querySelector("select"), btn = el.querySelector("button");
-    sel.onchange = () => btn.disabled = sel.value === s.value;
+    sel.onchange = () => { const was = btn.disabled; btn.disabled = sel.value === s.value; if (was && !btn.disabled) Motion.pop(btn); };
     btn.onclick = async () => {
-      btn.disabled = true;
-      try { await api({ action:"update", app, key, value:sel.value }); toast(`声を ${sel.value} にしました`); await load(); }
-      catch (e) { toast(e.message, 4000); btn.disabled = false; }
+      const b = Motion.busy(btn);
+      try { await api({ action:"update", app, key, value:sel.value }); await b.done(); toast(`声を ${sel.value} にしました`); await load(); }
+      catch (e) { await b.fail(); toast(e.message, 4000); }
     };
     return;
   }
@@ -434,7 +435,9 @@ function bindItem(el) {
   const refresh = () => {
     other.classList.toggle("hidden", sel.value !== "__other");
     const v = value();
+    const was = btn.disabled;
     btn.disabled = !v || v === s.value;
+    if (was && !btn.disabled) Motion.pop(btn);
     price.textContent = v ? priceText(v, sp[v]) : "";
   };
   sel.onchange = () => { refresh(); if (sel.value === "__other") other.focus(); };
@@ -443,16 +446,22 @@ function bindItem(el) {
   el.querySelectorAll("button[data-cand]").forEach(b => b.onclick = () => switchModel(app, key, b.dataset.cand, b, sp[b.dataset.cand]));
 }
 
+let firstRender = true;
 async function load() {
-  try { SETTINGS = (await api({ action:"list" })).settings; render(); }
+  if (firstRender && !$("apps").children.length) Motion.skeleton($("apps"), 7);
+  try {
+    SETTINGS = (await api({ action:"list" })).settings; render();
+    if (firstRender) { Motion.rise($("apps")); Motion.badges($("apps")); firstRender = false; }
+  }
   catch (e) { toast(e.message, 4000); }
 }
+Motion.pullToRefresh(async () => { if (!$("appView").classList.contains("hidden")) { await load(); toast("最新にしました"); } });
 
 // モデルを切り替える（料金表に単価がなく、AIが調べた単価があれば一緒に入れる）
 async function switchModel(app, key, model, btn, suggested) {
   if (!model) return;
   if (btn.dataset.cand && !confirm(`${model} に切り替えます。よろしいですか？`)) return;
-  btn.disabled = true;
+  const b = Motion.busy(btn);
   try {
     if (suggested && !priceOf(model)) {
       const prices = { ...PRICES() };
@@ -461,15 +470,15 @@ async function switchModel(app, key, model, btn, suggested) {
       await api({ action:"update", app:"global", key:"prices", value:prices });
     }
     await api({ action:"update", app, key, value:model });
-    toast(`${model} に切り替えました`); await load();
-  } catch (e) { toast(e.message, 4000); btn.disabled = false; }
+    await b.done(); toast(`${model} に切り替えました`); await load();
+  } catch (e) { await b.fail(); toast(e.message, 4000); }
 }
 
 $("fxRefresh").onclick = async () => {
-  const b = $("fxRefresh"); b.disabled = true; b.textContent = "取得中…";
-  try { const d = await api({ action:"refresh_fx" }); toast(`1ドル＝${d.usd_jpy}円 に更新しました`); await load(); }
-  catch (e) { toast(e.message, 4000); }
-  b.disabled = false; b.textContent = "取り直す";
+  const b = Motion.busy($("fxRefresh"));
+  try { const d = await api({ action:"refresh_fx" }); await b.done(); toast(`1ドル＝${d.usd_jpy}円 に更新しました`); await load(); }
+  catch (e) { await b.fail(); toast(e.message, 4000); }
+  $("fxRefresh").disabled = false;
 };
 
 $("updCheck").onclick = async () => {
@@ -481,11 +490,11 @@ $("updCheck").onclick = async () => {
 
 $("priceSave").onclick = async () => {
   let v;
-  try { v = JSON.parse($("priceJson").value); } catch { return toast("書き方が正しくありません（JSON）", 3500); }
-  const b = $("priceSave"); b.disabled = true;
-  try { await api({ action:"update", app:"global", key:"prices", value:v }); toast("保存しました"); await load(); }
-  catch (e) { toast(e.message, 4000); }
-  b.disabled = false;
+  try { v = JSON.parse($("priceJson").value); } catch { Motion.shake($("priceJson")); return toast("書き方が正しくありません（JSON）", 3500); }
+  const b = Motion.busy($("priceSave"));
+  try { await api({ action:"update", app:"global", key:"prices", value:v }); await b.done(); toast("保存しました"); await load(); }
+  catch (e) { await b.fail(); toast(e.message, 4000); }
+  $("priceSave").disabled = false;
 };
 
 // ===== ログイン =====
@@ -494,7 +503,7 @@ function showApp() { $("loginView").classList.add("hidden"); $("appView").classL
 $("loginForm").onsubmit = async e => {
   e.preventDefault();
   const { error } = await sb.auth.signInWithPassword({ email:$("lEmail").value.trim(), password:$("lPass").value });
-  if (error) return toast("ログインできませんでした", 3500);
+  if (error) { Motion.shake($("loginForm")); return toast("ログインできませんでした", 3500); }
   $("lPass").value = ""; showApp();
 };
 $("logout").onclick = async () => { await sb.auth.signOut(); showLogin(); };
