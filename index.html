@@ -206,6 +206,7 @@ const APPS = [
   { id:"study", repo:"Study", name:"勉強ノート", desc:"資格の勉強：計画・ポモドーロ・カレンダー・確認問題・写真で質問" },
   { id:"okuru", repo:"Okuru", name:"Okuru",      desc:"ブラウザどうしでファイルを直接送る（受け取る側はログイン不要）" },
   { id:"suikou", repo:"Suikou", name:"推敲", desc:"AIの直し案を1件ずつ採用・見送りして文章を仕上げる" },
+  { id:"menkai", repo:"MR-schedule", name:"MR schedule", desc:"面会ルールとカレンダーから訪問予定を自動で組む（現実用・提出用）" },
   { id:"stash",         name:"ストック",     desc:"保存した記事・投稿の整理とサイトのキャンバス" },
 ];
 // リポジトリ名が設定の app 名と大文字・小文字で違うアプリは repo で指定する
@@ -320,6 +321,10 @@ const SERVICES = {
     ["STUN（無料・登録不要）", "", "stun.cloudflare.com:3478 ／ stun.l.google.com:19302。自分の通信経路を調べるだけ"],
     ["Supabase Realtime（つなぐ合図）", "https://supabase.com/dashboard/project/oqtyorwlrnrcyjxiassg/realtime/inspector", "チャンネル okuru-<コード> の broadcast。ファイル自体は端末どうしで直接（WebRTC）"]] },
   "suikou":        { fn:["suikou"], svc:[ANT, NOTION] },
+  "menkai":        { fn:["menkai"], svc:[ANT,
+    ["Googleカレンダー（iCal非公開URL）", "https://calendar.google.com/calendar/r/settings", "MENKAI_GCAL_ICS_URL。5つのカレンダーのURLをカンマ区切り"],
+    ["iPhoneショートカット（リマインダー送信）", "", "MENKAI_SHORTCUT_TOKEN（合言葉）。毎朝7時にAppleリマインダーを送る"],
+    ["国土地理院 住所検索", "https://msearch.gsi.go.jp/address-search/AddressSearch?q=", "登録不要。得意先・営業所の住所から位置を取る"]] },
   "stash":         { fn:["stash"], svc:[ANT, ["OpenAI（意味検索の埋め込み）", "https://platform.openai.com/api-keys", "OPENAI_API_KEY"], ["microlink（スクショ）", "https://microlink.io/", "登録不要の無料枠（1日50回）"], ["Google PageSpeed Insights（スクショの予備）", "https://console.cloud.google.com/apis/credentials", "GOOGLE_PSI_KEY"]] },
 };
 const FN_URL = slug => `https://supabase.com/dashboard/project/oqtyorwlrnrcyjxiassg/functions/${slug}`;
