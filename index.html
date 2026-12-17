@@ -71,6 +71,15 @@
   details.fold > summary .chev { width:10px; color:var(--sub); font-size:20px; line-height:1; font-weight:400; transition:transform .15s; }
   details.fold[open] > summary .chev { transform:rotate(90deg); }
   details.fold > .links { padding-bottom:10px; }
+  .svc { margin-top:12px; padding-top:10px; border-top:1px dashed var(--line); }
+  .models > .svc:first-child { margin-top:0; padding-top:0; border-top:none; }
+  .svc-h { font-size:12px; color:var(--sub); font-weight:600; margin:6px 0 4px; }
+  .svc ul { list-style:none; margin:0; padding:0; }
+  .svc li { padding:5px 0; font-size:14px; line-height:1.4; }
+  .svc li a { color:var(--blue); text-decoration:none; }
+  .svc li small { display:block; color:var(--sub); font-size:12px; margin-top:1px; }
+  .svc-fn { display:flex; flex-wrap:wrap; gap:6px; }
+  .svc-fn a { font-size:12px; color:var(--blue); text-decoration:none; border:1px solid var(--line); border-radius:6px; padding:3px 8px; background:#fff; }
   a.repo { display:inline-block; margin-top:12px; font-size:13px; color:var(--blue); text-decoration:none; }
   .badge { display:inline-block; font-size:11px; padding:1px 6px; border-radius:4px; background:#fdecc8; color:#89632a; }
 
@@ -285,18 +294,53 @@ function noticeFor(s) {
   return null;
 }
 
+// ── アプリごとに使っている外部サービス（登録したサイト・APIキーの置き場所）と Supabase の関数 ──
+// [名前, URL, メモ]。APIキーは Supabase のシークレット（「開発」欄から開ける）に入っている
+const OAI = ["OpenAI（文字起こしなど）", "https://platform.openai.com/api-keys", "OPENAI_API_KEY"];
+const ANT = ["Anthropic（Claude）", "https://platform.claude.com/settings/keys", "ANTHROPIC_API_KEY"];
+const NOTION = ["Notion インテグレーション", "https://www.notion.so/profile/integrations", "NOTION_API_KEY。書き込む先のページ・DBに「接続」が必要"];
+const PUSH = ["通知（Web Push）", "", "鍵（VAPID）は運動ログと共通。表 wl_secrets の vapid_public / vapid_private"];
+const SERVICES = {
+  "minutes":       { fn:["minutes"], svc:[OAI, ANT, NOTION, ["Google Gemini（任意）", "https://aistudio.google.com/apikey", "GEMINI_API_KEY（未設定。Geminiを選ぶときだけ必要）"]] },
+  "quick-note":    { fn:["quick-note"], svc:[OAI, ANT, NOTION] },
+  "sake-wine-log": { fn:["read-label", "research-drink"], svc:[ANT] },
+  "diary":         { fn:["diary", "diary-reminder"], svc:[OAI, NOTION, PUSH] },
+  "eikaiwa":       { fn:["eikaiwa"], svc:[OAI, ANT] },
+  "pdf-app":       { fn:[], svc:[["外部サービスなし", "", "PDF.js・pdf-lib・Tesseract（OCR）をアプリ内に同梱。ファイルは端末の中だけ"]] },
+  "workout-log":   { fn:["workout-rest-push"], svc:[["通知（Web Push）", "", "鍵（VAPID）は表 wl_secrets。日記・勉強ノートと共通"], ["Claude（アドバイス）", "https://claude.ai/code", "「Claudeでアドバイス」は Claude Code のセッションを開く"]] },
+  "stock-trader":  { fn:["stock-trader", "stock-weekly"], svc:[["J-Quants（日本株）", "https://jpx-jquants.com/", "JQUANTS_API_KEY。無料プランは12週間遅れ"], ["Tiingo（米国株）", "https://www.tiingo.com/account/api/token", "TIINGO_API_KEY"], NOTION] },
+  "talk-coach":    { fn:["talk-coach"], svc:[OAI, ANT] },
+  "contract-check":{ fn:["contract-check"], svc:[ANT] },
+  "book-clip":     { fn:["book-clip"], svc:[OAI, ANT, NOTION, ["Google Books API（任意）", "https://console.cloud.google.com/apis/credentials", "GOOGLE_BOOKS_KEY。表紙・本の情報"], ["国立国会図書館サーチ", "https://ndlsearch.ndl.go.jp/", "登録不要。本の情報"]] },
+  "nomikai":       { fn:["nomikai"], svc:[OAI, ANT, NOTION] },
+  "copipe":        { fn:[], svc:[["外部サービスなし", "", "定型文は Supabase の表 cp_sets / cp_items"]] },
+  "study":         { fn:["study", "study-lesson", "study-push"], svc:[ANT, OAI, NOTION, ["通知（Web Push）", "", "鍵（VAPID）は運動ログと共通"]] },
+  "okuru":         { fn:["okuru"], svc:[
+    ["Cloudflare Realtime（TURN 中継）", "https://dash.cloudflare.com/", "Realtime → TURN。CF_TURN_KEY_ID・CF_TURN_API_TOKEN。携帯回線どうしなど直接つながらないときの中継。アカウントはGoogleでログイン、支払いはPayPal"],
+    ["STUN（無料・登録不要）", "", "stun.cloudflare.com:3478 ／ stun.l.google.com:19302。自分の通信経路を調べるだけ"],
+    ["Supabase Realtime（つなぐ合図）", "https://supabase.com/dashboard/project/oqtyorwlrnrcyjxiassg/realtime/inspector", "チャンネル okuru-<コード> の broadcast。ファイル自体は端末どうしで直接（WebRTC）"]] },
+  "suikou":        { fn:["suikou"], svc:[ANT, NOTION] },
+  "stash":         { fn:["stash"], svc:[ANT, ["OpenAI（意味検索の埋め込み）", "https://platform.openai.com/api-keys", "OPENAI_API_KEY"], ["microlink（スクショ）", "https://microlink.io/", "登録不要の無料枠（1日50回）"], ["Google PageSpeed Insights（スクショの予備）", "https://console.cloud.google.com/apis/credentials", "GOOGLE_PSI_KEY"]] },
+};
+const FN_URL = slug => `https://supabase.com/dashboard/project/oqtyorwlrnrcyjxiassg/functions/${slug}`;
+function servicesHtml(id) {
+  const s = SERVICES[id]; if (!s) return "";
+  const li = s.svc.map(([n, u, d]) => `<li>${u ? `<a href="${u}" target="_blank" rel="noopener">${esc(n)}</a>` : `<b>${esc(n)}</b>`}${d ? `<small>${esc(d)}</small>` : ""}</li>`).join("");
+  const fns = s.fn.length ? `<div class="svc-h">Supabase の関数</div><div class="svc-fn">${s.fn.map(f => `<a href="${FN_URL(f)}" target="_blank" rel="noopener">${esc(f)}</a>`).join("")}</div>` : "";
+  return `<div class="svc"><div class="svc-h">使っているサービス</div><ul>${li}</ul>${fns}</div>`;
+}
+
 function render() {
   renderGh();
   // アプリ
   $("apps").innerHTML = APPS.map(a => {
     const rows = SETTINGS.filter(s => s.app===a.id);
     const open = `<a class="open" href="${urlOf(a.id)}" target="_blank" rel="noopener">開く</a>`;
-    if (!rows.length) return `<div class="noai"><div class="nm"><b>${esc(a.name)}</b><small>${esc(a.desc)}・AIなし</small></div>${open}</div>`;
-    const brief = [...new Set(rows.filter(s => s.key !== "tts_voice").map(s => String(s.value)))].join("・");
+    const brief = rows.length ? [...new Set(rows.filter(s => s.key !== "tts_voice").map(s => String(s.value)))].join("・") : `${a.desc}・AIなし`;
     const hasNews = rows.some(s => noticeFor(s));
     return `<details class="app" data-app="${a.id}"${OPEN.has(a.id) ? " open" : ""}>
       <summary><span class="chev">›</span><span class="nm"><b>${esc(a.name)}${hasNews ? '<span class="dot"></span>' : ""}</b><small>${esc(brief)}</small></span>${open}</summary>
-      <div class="models">${rows.map(itemHtml).join("")}<a class="repo" href="${repoOf(a.id)}" target="_blank" rel="noopener">GitHub のリポジトリを開く ›</a></div></details>`;
+      <div class="models">${rows.map(itemHtml).join("")}${servicesHtml(a.id)}<a class="repo" href="${repoOf(a.id)}" target="_blank" rel="noopener">GitHub のリポジトリを開く ›</a></div></details>`;
   }).join("");
   document.querySelectorAll("#apps details.app").forEach(d => {
     d.ontoggle = () => { d.open ? OPEN.add(d.dataset.app) : OPEN.delete(d.dataset.app); try { localStorage.setItem("settings-open-apps", JSON.stringify([...OPEN])); } catch {} };
