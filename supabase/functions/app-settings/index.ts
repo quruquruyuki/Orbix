@@ -31,8 +31,10 @@ async function isAllowedUser(req: Request) {
   return !!u.email && allowed.includes(String(u.email).toLowerCase());
 }
 
-// OpenAI の読み上げで使える声
-const VOICES = ["alloy", "ash", "ballad", "coral", "echo", "fable", "nova", "onyx", "sage", "shimmer", "verse", "marin", "cedar"];
+// 読み上げで使える声（Gemini の声。2026-12 に OpenAI から切り替え。OpenAI の声も念のため受け付ける）
+const GEMINI_VOICES = ["Kore", "Achird", "Puck", "Aoede", "Sulafat", "Charon", "Iapetus", "Vindemiatrix", "Zephyr", "Fenrir", "Gacrux", "Leda", "Orus", "Callirrhoe", "Autonoe", "Enceladus", "Umbriel", "Algieba", "Despina", "Erinome", "Algenib", "Rasalgethi", "Laomedeia", "Achernar", "Alnilam", "Schedar", "Pulcherrima", "Zubenelgenubi", "Sadachbia", "Sadaltager"];
+const OPENAI_VOICES = ["alloy", "ash", "ballad", "coral", "echo", "fable", "nova", "onyx", "sage", "shimmer", "verse", "marin", "cedar"];
+const VOICES = [...GEMINI_VOICES, ...OPENAI_VOICES];
 
 // 値のチェック（打ち間違いで各アプリが止まらないように）
 function validate(app: string, key: string, value: unknown): string | null {
@@ -49,7 +51,7 @@ function validate(app: string, key: string, value: unknown): string | null {
     return null;
   }
   if (key === "tts_voice") {
-    return typeof value === "string" && VOICES.includes(value.trim()) ? null : `声は ${VOICES.join(" / ")} から選んでください`;
+    return typeof value === "string" && VOICES.includes(value.trim()) ? null : `声は ${GEMINI_VOICES.join(" / ")} から選んでください`;
   }
   if (key.endsWith("model") || key.endsWith("model_hq")) {
     return typeof value === "string" && /^[A-Za-z0-9._:\-]{2,80}$/.test(value.trim()) ? null : "モデル名は英数字と . _ - : だけで書いてください";

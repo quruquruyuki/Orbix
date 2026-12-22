@@ -306,11 +306,11 @@ const NOTION = ["Notion インテグレーション", "https://www.notion.so/pro
 const FAMILY = ["家族のアカウント", "https://supabase.com/dashboard/project/oqtyorwlrnrcyjxiassg/functions/secrets", "FAMILY_EMAILS に家族のログイン用メール（カンマ区切り）。データは人ごとに分かれる。ログインのアカウントは Authentication で作る"];
 const PUSH = ["通知（Web Push）", "", "鍵（VAPID）は運動ログと共通。表 wl_secrets の vapid_public / vapid_private"];
 const SERVICES = {
-  "minutes":       { fn:["minutes"], svc:[OAI, ANT, NOTION, ["Google Gemini（任意）", "https://aistudio.google.com/apikey", "GEMINI_API_KEY（未設定。Geminiを選ぶときだけ必要）"]] },
+  "minutes":       { fn:["minutes"], svc:[OAI, ANT, NOTION, ["Google Gemini（任意）", "https://aistudio.google.com/apikey", "GEMINI_API_KEY（2026-12-23 設定。英会話・勉強ノートの読み上げと共用）"]] },
   "quick-note":    { fn:["quick-note"], svc:[OAI, ANT, NOTION] },
   "sake-wine-log": { fn:["read-label", "research-drink"], svc:[ANT] },
   "diary":         { fn:["diary", "diary-reminder"], svc:[OAI, NOTION, PUSH] },
-  "eikaiwa":       { fn:["eikaiwa"], svc:[OAI, ANT, ["家族のアカウント", "https://supabase.com/dashboard/project/oqtyorwlrnrcyjxiassg/functions/secrets", "EIKAIWA_ALLOWED_EMAIL に家族のメール（カンマ区切り）。FAMILY_EMAILS にはまだ対応していない"]] },
+  "eikaiwa":       { fn:["eikaiwa"], svc:[OAI, ANT, ["Google Gemini（読み上げ）", "https://aistudio.google.com/apikey", "GEMINI_API_KEY。英語の読み上げ（2026-12 に OpenAI から切り替え）"], ["家族のアカウント", "https://supabase.com/dashboard/project/oqtyorwlrnrcyjxiassg/functions/secrets", "EIKAIWA_ALLOWED_EMAIL に家族のメール（カンマ区切り）。FAMILY_EMAILS にはまだ対応していない"]] },
   "pdf-app":       { fn:[], svc:[["外部サービスなし", "", "PDF.js・pdf-lib・Tesseract（OCR）をアプリ内に同梱。ファイルは端末の中だけ"]] },
   "workout-log":   { fn:["workout-rest-push"], svc:[["通知（Web Push）", "", "鍵（VAPID）は表 wl_secrets。日記・勉強ノートと共通"], ["Claude（アドバイス）", "https://claude.ai/code", "「Claudeでアドバイス」は Claude Code のセッションを開く"]] },
   "stock-trader":  { fn:["stock-trader", "stock-weekly"], svc:[["J-Quants（日本株）", "https://jpx-jquants.com/", "JQUANTS_API_KEY。無料プランは12週間遅れ"], ["Tiingo（米国株）", "https://www.tiingo.com/account/api/token", "TIINGO_API_KEY"], NOTION] },
@@ -319,7 +319,7 @@ const SERVICES = {
   "book-clip":     { fn:["book-clip"], svc:[OAI, ANT, NOTION, ["Google Books API（任意）", "https://console.cloud.google.com/apis/credentials", "GOOGLE_BOOKS_KEY。表紙・本の情報"], ["国立国会図書館サーチ", "https://ndlsearch.ndl.go.jp/", "登録不要。本の情報"]] },
   "nomikai":       { fn:["nomikai"], svc:[OAI, ANT, NOTION] },
   "copipe":        { fn:[], svc:[["外部サービスなし", "", "定型文は Supabase の表 cp_sets / cp_items"]] },
-  "study":         { fn:["study", "study-lesson", "study-push"], svc:[ANT, OAI, NOTION, ["通知（Web Push）", "", "鍵（VAPID）は運動ログと共通"]] },
+  "study":         { fn:["study", "study-lesson", "study-push"], svc:[ANT, OAI, ["Google Gemini（AIの声）", "https://aistudio.google.com/apikey", "GEMINI_API_KEY。AIの声の読み上げ（2026-12 に OpenAI から切り替え）"], NOTION, ["通知（Web Push）", "", "鍵（VAPID）は運動ログと共通"]] },
   "okuru":         { fn:["okuru"], svc:[
     ["Cloudflare Realtime（TURN 中継）", "https://dash.cloudflare.com/", "Realtime → TURN。CF_TURN_KEY_ID・CF_TURN_API_TOKEN。携帯回線どうしなど直接つながらないときの中継。アカウントはGoogleでログイン、支払いはPayPal"],
     ["STUN（無料・登録不要）", "", "stun.cloudflare.com:3478 ／ stun.l.google.com:19302。自分の通信経路を調べるだけ"],
@@ -387,8 +387,8 @@ function render() {
     : "まだ確認していません";
 }
 
-// 読み上げの声（OpenAI）。モデルではないので値段は出さない
-const VOICES = ["alloy", "ash", "ballad", "coral", "echo", "fable", "nova", "onyx", "sage", "shimmer", "verse", "marin", "cedar"];
+// 読み上げの声（Gemini）。モデルではないので値段は出さない
+const VOICES = ["Kore", "Achird", "Puck", "Aoede", "Sulafat", "Charon", "Iapetus", "Vindemiatrix", "Zephyr", "Fenrir", "Gacrux", "Leda", "Orus", "Callirrhoe", "Autonoe", "Enceladus", "Umbriel", "Algieba", "Despina", "Erinome", "Algenib", "Rasalgethi", "Laomedeia", "Achernar", "Alnilam", "Schedar", "Pulcherrima", "Zubenelgenubi", "Sadachbia", "Sadaltager"];
 function voiceHtml(s) {
   const list = VOICES.includes(s.value) ? VOICES : [s.value, ...VOICES];
   return `<div class="item voice" data-app="${esc(s.app)}" data-key="${esc(s.key)}">
