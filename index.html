@@ -211,6 +211,7 @@ const APPS = [
   { id:"suikou", repo:"Suikou", name:"推敲", desc:"AIの直し案を1件ずつ採用・見送りして文章を仕上げる" },
   { id:"menkai", repo:"MR-schedule", name:"MR schedule", desc:"面会ルールとカレンダーから訪問予定を自動で組む（現実用・提出用）" },
   { id:"house-builder", repo:"House-builder", name:"House builder", desc:"家づくりの間取り設計：2D・3D・建蔽率／容積率・AIで読み取り／提案／家具／完成イメージ" },
+  { id:"yugen", repo:"Re-mind", name:"Re-mind", desc:"本・年間目標・日々の改善で決めたことを、あとで「やった？」と聞く" },
   { id:"stash",         name:"ストック",     desc:"保存した記事・投稿の整理とサイトのキャンバス" },
 ];
 // リポジトリ名が設定の app 名と大文字・小文字で違うアプリは repo で指定する
@@ -337,6 +338,7 @@ const SERVICES = {
   "house-builder": { fn:["house-builder"], svc:[ANT, ["OpenAI（完成イメージの画像）", "https://platform.openai.com/api-keys", "OPENAI_API_KEY。画像1枚 約10〜30円"],
     ["家族のアカウント", "https://supabase.com/dashboard/project/oqtyorwlrnrcyjxiassg/functions/secrets", "FAMILY_EMAILS（または HB_ALLOWED_EMAILS）に家族のログイン用メール（カンマ区切り）。案は家族で共有。案は表 hb_plans、家具は hb_furn、家族の登録は hb_members"],
     ["three.js・PDF.js（CDN）", "https://cdnjs.cloudflare.com/", "3D表示とPDFの読み込み。登録不要"]] },
+  "yugen":         { fn:["yugen"], svc:[ANT, ["Notion インテグレーション", "https://www.notion.so/profile/integrations", "NOTION_API_KEY。Book List（読むだけ）と Yearly Goals（ステータスだけ書き込む）に「接続」が必要"], PUSH] },
   "stash":         { fn:["stash"], svc:[ANT, ["OpenAI（意味検索の埋め込み）", "https://platform.openai.com/api-keys", "OPENAI_API_KEY"], ["microlink（スクショ）", "https://microlink.io/", "登録不要の無料枠（1日50回）"], ["Google PageSpeed Insights（スクショの予備）", "https://console.cloud.google.com/apis/credentials", "GOOGLE_PSI_KEY"]] },
 };
 const FN_URL = slug => `https://supabase.com/dashboard/project/oqtyorwlrnrcyjxiassg/functions/${slug}`;
