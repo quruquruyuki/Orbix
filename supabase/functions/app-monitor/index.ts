@@ -47,7 +47,8 @@ const TARGETS: Target[] = [
   { app: "eikaiwa", repo: "eikaiwa", name: "英会話", fns: ["eikaiwa"] },
   { app: "pdf-app", repo: "pdf-app", name: "PDFノート", fns: [] },
   { app: "workout-log", repo: "workout-log", name: "運動ログ", fns: ["workout-rest-push"] },
-  { app: "stock-trader", repo: "stock-trader", name: "株ラボ", fns: ["stock-trader", "stock-weekly", "stock-events"] },
+  { app: "stock-trader", repo: "stock-trader", name: "株ラボ", fns: ["stock-trader", "stock-weekly", "stock-events", "stock-news"], fresh: [
+    { label: "stock-news（持ち株ニュースの毎朝8時のまとめ）", app: "stock-trader", key: "news_run", field: "at", hours: 30 } ] },
   { app: "talk-coach", repo: "talk-coach", name: "会話コーチ", fns: ["talk-coach"] },
   { app: "contract-check", repo: "contract-check", name: "契約チェック", fns: ["contract-check"] },
   { app: "book-clip", repo: "book-clip", name: "本クリップ", fns: ["book-clip"] },
