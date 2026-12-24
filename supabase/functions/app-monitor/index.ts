@@ -58,7 +58,7 @@ const TARGETS: Target[] = [
   { app: "okuru", repo: "Okuru", name: "Okuru", fns: ["okuru"] },
   { app: "suikou", repo: "Suikou", name: "推敲", fns: ["suikou"] },
   { app: "menkai", repo: "MR-schedule", name: "MR schedule", fns: ["menkai"] },
-  { app: "house-builder", repo: "House-builder", name: "House builder", fns: ["house-builder", "house-builder-land", "house-builder-equip", "house-builder-board", "house-builder-layout", "house-builder-paint"] },
+  { app: "house-builder", repo: "House-builder", name: "House builder", fns: ["house-builder", "house-builder-land", "house-builder-equip", "house-builder-board", "house-builder-layout", "house-builder-paint", "house-builder-estimate"] },
   { app: "yugen", repo: "Re-mind", name: "Re-mind", fns: ["yugen", "remind-quotes"] },
   { app: "stash", repo: "stash", name: "ストック", fns: ["stash"] },
   { app: "money-flow", repo: "money-flow", name: "住まいの収支", fns: ["moneyflow"] },
