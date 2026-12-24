@@ -10,6 +10,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+<link rel="manifest" href="manifest.json">
 <style>
   :root { --fg:#37352f; --sub:#787774; --line:#e9e9e7; --bg:#fff; --soft:#f7f6f3; --red:#e03e3e; --blue:#2383e2; --green:#2b593f; }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
@@ -99,6 +100,31 @@
   th, td { text-align:left; padding:6px 4px; border-bottom:1px solid var(--line); }
   th { color:var(--sub); font-weight:500; }
   td.n { text-align:right; font-variant-numeric:tabular-nums; }
+
+  /* 見回り */
+  .mon-head { display:flex; align-items:center; gap:10px; padding-top:10px; }
+  .mon-head .v { flex:1; min-width:0; font-size:14px; line-height:1.5; }
+  .mon-list { display:flex; flex-direction:column; gap:6px; margin-top:10px; }
+  .mon-app { background:#fff; border:1px solid var(--line); border-radius:8px; padding:8px 10px; font-size:14px; }
+  .mon-app .t { display:flex; align-items:center; gap:8px; }
+  .mon-app .t b { flex:1; min-width:0; }
+  .mon-app ul { list-style:none; margin:4px 0 0; padding:0; }
+  .mon-app li { font-size:12px; color:var(--sub); padding:2px 0; }
+  .mon-app li.ng { color:var(--red); }
+  .mon-app a { font-size:12px; color:var(--blue); text-decoration:none; }
+  .st { display:inline-block; font-size:11px; padding:1px 7px; border-radius:4px; white-space:nowrap; }
+  .st.ok { background:#dbeddb; color:var(--green); }
+  .st.ng { background:#ffe2dd; color:var(--red); }
+  .st.warn { background:#fdecc8; color:#89632a; }
+  .st.off { background:var(--line); color:var(--sub); }
+  .switch { display:flex; align-items:center; gap:12px; padding:12px 0 2px; border-top:1px solid var(--line); margin-top:12px; cursor:pointer; color:var(--fg); font-size:15px; }
+  .switch .tx { flex:1; min-width:0; }
+  .switch .tx small { display:block; color:var(--sub); font-size:12px; margin-top:2px; line-height:1.5; }
+  .switch input { appearance:none; -webkit-appearance:none; width:46px; height:28px; padding:0; border:none; border-radius:14px; background:var(--line); position:relative; flex:none; transition:.2s; }
+  .switch input::after { content:""; position:absolute; top:3px; left:3px; width:22px; height:22px; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.2); transition:.2s; }
+  .switch input:checked { background:var(--green); }
+  .switch input:checked::after { left:21px; }
+  details.monok > summary { cursor:pointer; color:var(--blue); font-size:13px; margin-top:10px; }
 </style>
 <link rel="stylesheet" href="motion.css">
 <!-- 画面の拡大を止める（2本指・ダブルタップ・入力時の自動拡大） -->
@@ -127,6 +153,19 @@
   <h2>アプリ</h2>
   <div class="apps" id="apps"></div>
   <div class="hint" style="margin-top:8px">「開く」でアプリへ。名前をタップすると使うAIモデルを変えられます（各アプリには1分以内に反映）。</div>
+
+  <h2 id="monitor">見回り</h2>
+  <div class="card">
+    <div class="mon-head">
+      <div class="v" id="monStatus">まだ見回っていません</div>
+      <button class="small" id="monRun">今すぐ見回る</button>
+    </div>
+    <div class="mon-list" id="monProblems"></div>
+    <details class="monok" id="monOkWrap"><summary id="monOkSum">動いているアプリ</summary><div class="mon-list" id="monOk"></div></details>
+    <label class="switch"><span class="tx">AIも確かめる<small>オフ（ふだん）は、ページが開くかと関数が返事するかだけを見るので無料です。オンにすると、共通設定で選んでいる各AIモデルに短い質問を1回ずつ送って答えるかまで見るため、少しお金がかかります（1回の見回りで1円もかからない程度）。</small></span><input type="checkbox" id="monAi"></label>
+    <div class="row"><button class="small" id="monPush">通知を受け取る</button><button class="small hidden" id="monTest">テスト通知</button></div>
+    <div class="hint" id="monPushHint" style="margin-top:6px">毎朝7時ごろに自動で見回り、止まっている所があればこの端末に通知します。iPhoneはこのページをホーム画面に追加してから開くと通知を受け取れます。</div>
+  </div>
 
   <h2>料金と残高</h2>
   <div class="card">
@@ -351,12 +390,13 @@ function servicesHtml(id) {
 
 function render() {
   renderGh();
+  renderMonitor();
   // アプリ
   $("apps").innerHTML = APPS.map(a => {
     const rows = SETTINGS.filter(s => s.app===a.id);
     const open = `<a class="open" href="${urlOf(a.id)}" target="_blank" rel="noopener">開く</a>`;
     const brief = rows.length ? [...new Set(rows.filter(s => s.key !== "tts_voice").map(s => String(s.value)))].join("・") : `${a.desc}・AIなし`;
-    const hasNews = rows.some(s => noticeFor(s));
+    const hasNews = rows.some(s => noticeFor(s)) || monState(a.id) === "ng";
     return `<details class="app" data-app="${a.id}"${OPEN.has(a.id) ? " open" : ""}>
       <summary><span class="chev">›</span><span class="nm"><b>${esc(a.name)}${hasNews ? '<span class="dot"></span>' : ""}</b><small>${esc(brief)}</small></span>${open}</summary>
       <div class="models">${rows.map(itemHtml).join("")}${servicesHtml(a.id)}<a class="repo" href="${repoOf(a.id)}" target="_blank" rel="noopener">GitHub のリポジトリを開く ›</a></div></details>`;
@@ -509,6 +549,87 @@ $("priceSave").onclick = async () => {
   catch (e) { await b.fail(); toast(e.message, 4000); }
   $("priceSave").disabled = false;
 };
+
+// ===== 見回り（関数 app-monitor）=====
+const MON_FN = SB_URL + "/functions/v1/app-monitor";
+async function monApi(body) {
+  const { data } = await sb.auth.getSession();
+  const token = data.session?.access_token;
+  if (!token) { showLogin(); throw new Error("ログインしてください"); }
+  const r = await fetch(MON_FN, { method:"POST", headers:{ "Content-Type":"application/json", Authorization:`Bearer ${token}` }, body:JSON.stringify(body) });
+  const d = await r.json().catch(() => ({}));
+  if (r.status === 401) { showLogin(); throw new Error(d.error || "ログインし直してください"); }
+  if (!r.ok) throw new Error(d.error || `エラー (${r.status})`);
+  return d;
+}
+const MON = () => get("system","monitor_result")?.value;
+const monState = id => (MON()?.apps || []).find(a => a.app === id)?.state;
+const ST_LABEL = { ok:"動いています", ng:"止まっています", warn:"要確認", off:"未公開" };
+function monAppHtml(a, showAll) {
+  const items = a.checks.filter(c => showAll || c.state !== "ok");
+  return `<div class="mon-app"><div class="t"><b>${esc(a.name)}</b><span class="st ${a.state}">${ST_LABEL[a.state] || a.state}</span></div>
+    ${items.length ? `<ul>${items.map(c => `<li class="${c.state === "ng" ? "ng" : ""}">${esc(c.what)}：${esc(c.msg)}</li>`).join("")}</ul>` : ""}
+    ${a.state !== "off" ? `<a href="${esc(a.url)}" target="_blank" rel="noopener">開く ›</a>` : ""}</div>`;
+}
+function renderMonitor() {
+  const m = MON();
+  $("monAi").checked = get("system","monitor_ai")?.value === true;
+  if (!m) { $("monStatus").textContent = "まだ見回っていません"; $("monProblems").innerHTML = ""; $("monOkWrap").classList.add("hidden"); return; }
+  const s = m.summary || {};
+  const head = s.ng ? `<b style="color:var(--red)">${s.ng}件のアプリで止まっている所があります</b>` : s.warn ? `<b>${s.warn}件 要確認</b>` : "<b>全部動いています</b>";
+  $("monStatus").innerHTML = `${head}<br><span class="hint">最後の見回り：${esc(fmtAt(m.checked_at))}（${m.ai ? "AIも確認" : "無料の確認"}）・動いている${s.ok || 0}・未公開${s.off || 0}</span>`;
+  const bad = m.apps.filter(a => a.state === "ng" || a.state === "warn");
+  const off = m.apps.filter(a => a.state === "off");
+  const ok = m.apps.filter(a => a.state === "ok");
+  $("monProblems").innerHTML = [...bad.map(a => monAppHtml(a, false)), ...off.map(a => monAppHtml(a, false))].join("");
+  $("monOkWrap").classList.toggle("hidden", !ok.length);
+  $("monOkSum").textContent = `動いているアプリ（${ok.length}）`;
+  $("monOk").innerHTML = ok.map(a => monAppHtml(a, true)).join("");
+}
+$("monRun").onclick = async () => {
+  const b = $("monRun"); b.disabled = true; b.textContent = "見回り中…";
+  try { await Promise.all([0, 1].map(part => monApi({ action:"run_part", part }))); const d = await monApi({ action:"finish" }); const s = d.result.summary; toast(s.ng ? `${s.ng}件のアプリで止まっている所があります` : "全部動いています", s.ng ? 4000 : 2500); await load(); }
+  catch (e) { toast(e.message, 4000); }
+  b.disabled = false; b.textContent = "今すぐ見回る";
+};
+$("monAi").onchange = async () => {
+  const on = $("monAi").checked;
+  if (on && !confirm("AIも確かめるようにします。毎朝の見回りで各AIモデルに短い質問を1回ずつ送るので、少しお金がかかります（1回1円もかからない程度）。よろしいですか？")) { $("monAi").checked = false; return; }
+  try { await monApi({ action:"set_ai", on }); toast(on ? "AIも確かめるようにしました" : "無料の確認だけにしました"); await load(); }
+  catch (e) { $("monAi").checked = !on; toast(e.message, 4000); }
+};
+// 通知（Web Push）。このページ専用の sw.js を使う
+const b64u = s => { const p = "=".repeat((4 - s.length % 4) % 4); const r = atob((s + p).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from([...r].map(c => c.charCodeAt(0))); };
+async function pushSub() { if (!("serviceWorker" in navigator)) return null; const reg = await navigator.serviceWorker.getRegistration("./"); return reg ? reg.pushManager.getSubscription() : null; }
+async function refreshPushUi() {
+  const supported = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+  if (!supported) { $("monPush").disabled = true; $("monPush").textContent = "この画面では通知を使えません"; return; }
+  const sub = await pushSub().catch(() => null);
+  $("monPush").textContent = sub ? "通知をやめる" : "通知を受け取る";
+  $("monTest").classList.toggle("hidden", !sub);
+}
+$("monPush").onclick = async () => {
+  const b = Motion.busy($("monPush"));
+  try {
+    const cur = await pushSub();
+    if (cur) { await monApi({ action:"unsubscribe", endpoint:cur.endpoint }); await cur.unsubscribe(); await b.done(); toast("通知をやめました"); }
+    else {
+      if (await Notification.requestPermission() !== "granted") throw new Error("通知が許可されていません（設定アプリで許可してください）");
+      const reg = await navigator.serviceWorker.register("sw.js", { scope:"./" });
+      await navigator.serviceWorker.ready;
+      const { key } = await monApi({ action:"vapid" });
+      const sub = await reg.pushManager.subscribe({ userVisibleOnly:true, applicationServerKey:b64u(key) });
+      await monApi({ action:"subscribe", sub:sub.toJSON() });
+      await b.done(); toast("通知を受け取るようにしました");
+    }
+  } catch (e) { await b.fail(); toast(e.message, 4500); }
+  $("monPush").disabled = false; refreshPushUi();
+};
+$("monTest").onclick = async () => {
+  try { const d = await monApi({ action:"test_push" }); toast(d.sent ? "テスト通知を送りました" : "送れる端末がありません", d.sent ? 2500 : 4000); }
+  catch (e) { toast(e.message, 4000); }
+};
+refreshPushUi();
 
 // ===== ログイン =====
 function showLogin() { $("loginView").classList.remove("hidden"); $("appView").classList.add("hidden"); $("logout").classList.add("hidden"); }
