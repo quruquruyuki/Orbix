@@ -66,6 +66,7 @@ const TARGETS: Target[] = [
   { app: "bunken", repo: "bunken", name: "文献ノート", fns: ["bunken"] },
   { app: "mindmap-voice", repo: "mindmap-voice", name: "マインドマップボイス", fns: ["mindmap-voice"] },
   { app: "wakeup", repo: "wakeup-timer", name: "ウェイクアップタイマー", fns: ["wakeup"] },
+  { app: "photo-toolbox", repo: "photo-toolbox", name: "写真の道具箱", fns: [] }, // 関数なし（端末の中だけで動く）
   { app: "app-settings", repo: "app-settings", name: "共通設定", fns: ["app-settings"], fresh: [
     { label: "update-fx（ドル円の毎朝の更新）", app: "global", key: "usd_jpy", hours: 30 },
     { label: "check-models（新しいモデルの週1回の確認）", app: "system", key: "model_check", field: "checked_at", hours: 8 * 24 + 6 } ] },
