@@ -1,6 +1,6 @@
 {
-  "name": "共通設定",
-  "short_name": "共通設定",
+  "name": "Orbix",
+  "short_name": "Orbix",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

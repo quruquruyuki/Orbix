@@ -4,7 +4,7 @@ self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
 self.addEventListener("push", e => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch { d = { body: e.data && e.data.text() }; }
-  e.waitUntil(self.registration.showNotification(d.title || "共通設定", {
+  e.waitUntil(self.registration.showNotification(d.title || "Orbix", {
     body: d.body || "", tag: d.tag || "app-settings", icon: "apple-touch-icon.png", badge: "apple-touch-icon.png", data: { url: d.url || "./" },
   }));
 });

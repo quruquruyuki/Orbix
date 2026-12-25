@@ -1,7 +1,7 @@
 /* ───────────────────────────────────────────────
    motion.css — 自作アプリ共通の「小さな動き」
    読み込むだけで、ボタン・トースト・折り畳み・読み込み中などが滑らかになる。
-   使い方：<link rel="stylesheet" href="https://quruquruyuki.github.io/app-settings/motion.css">
+   使い方：<link rel="stylesheet" href="https://quruquruyuki.github.io/Orbix/motion.css">
    ─────────────────────────────────────────────── */
 :root {
   --m-spring: cubic-bezier(.34, 1.56, .64, 1);   /* 少し行き過ぎて戻る */

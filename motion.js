@@ -1,6 +1,6 @@
 /* ───────────────────────────────────────────────
    motion.js — 自作アプリ共通の「小さな動き」
-   使い方：<script src="https://quruquruyuki.github.io/app-settings/motion.js"></script>
+   使い方：<script src="https://quruquruyuki.github.io/Orbix/motion.js"></script>
    読み込むと window.Motion が使える。折り畳み（details）とリップルは自動でつく。
    ─────────────────────────────────────────────── */
 (() => {

@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="共通設定">
+<meta name="apple-mobile-web-app-title" content="Orbix">
 <meta name="theme-color" content="#ffffff">
-<title>共通設定</title>
+<title>Orbix</title>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
@@ -133,7 +133,7 @@
 </head>
 <body>
 
-<header><h1>共通設定</h1><button id="logout" class="hidden">ログアウト</button></header>
+<header><h1>Orbix</h1><button id="logout" class="hidden">ログアウト</button></header>
 
 <!-- ログイン -->
 <main id="loginView" class="hidden">
@@ -232,33 +232,33 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&
 
 // アプリの一覧（id は共通設定の app 名＝リポジトリ名）。AIを使わないアプリは「開く」だけ
 const APPS = [
-  { id:"minutes",       name:"議事録",       desc:"録音・文字起こし（会議・セミナー・商談）" },
-  { id:"quick-note",    name:"Notion Quick", desc:"Notionへのクイック入力" },
-  { id:"sake-wine-log", name:"酒ログ",       desc:"ワイン・日本酒などの記録" },
-  { id:"diary",         name:"日記",         desc:"日記と過去の自分との対話" },
-  { id:"eikaiwa",       name:"英会話",       desc:"AIと話す英会話の練習" },
-  { id:"pdf-app",       name:"PDFノート",    desc:"PDFの閲覧・書き込み" },
-  { id:"workout-log",   name:"運動ログ",     desc:"筋トレ・ランの記録" },
-  { id:"stock-trader",  name:"株ラボ",       desc:"株の自動売買の検証" },
-  { id:"talk-coach",    name:"会話コーチ",   desc:"商談・相談中の確認漏れや提案をその場で表示" },
-  { id:"contract-check", name:"契約チェック", desc:"契約書・保険の要点と損になりそうな条件" },
-  { id:"book-clip",     name:"本クリップ",   desc:"オーディオブックの一節と感想をNotionの本のページへ" },
-  { id:"nomikai", repo:"Nomikai", name:"飲み会",       desc:"注文の話から飲む量とペースを表示＋議事録" },
-  { id:"copipe", repo:"Copipe", name:"コピペ",       desc:"定型文のコピーと順番どおりの連続コピー" },
-  { id:"study", repo:"Study", name:"勉強ノート", desc:"資格の勉強：計画・ポモドーロ・カレンダー・確認問題・写真で質問" },
+  { id:"minutes", repo:"Logora",       name:"Logora",       desc:"録音・文字起こし（会議・セミナー・商談）" },
+  { id:"quick-note", repo:"Jotion",    name:"Jotion", desc:"Notionへのクイック入力" },
+  { id:"sake-wine-log", repo:"Brewdex", name:"Brewdex",       desc:"ワイン・日本酒などの記録" },
+  { id:"diary", repo:"Pastalk",         name:"Pastalk",         desc:"日記と過去の自分との対話" },
+  { id:"eikaiwa", repo:"Lingrow",       name:"Lingrow",       desc:"AIと話す英会話の練習" },
+  { id:"pdf-app", repo:"PDFolio",       name:"PDFolio",    desc:"PDFの閲覧・書き込み" },
+  { id:"workout-log", repo:"Gritlog",   name:"Gritlog",     desc:"筋トレ・ランの記録" },
+  { id:"stock-trader", repo:"Bullsight",  name:"Bullsight",       desc:"株の自動売買の検証" },
+  { id:"talk-coach", repo:"Sidekix",    name:"Sidekix",   desc:"商談・相談中の確認漏れや提案をその場で表示" },
+  { id:"contract-check", repo:"Finelens", name:"Finelens", desc:"契約書・保険の要点と損になりそうな条件" },
+  { id:"book-clip", repo:"Booklip",     name:"Booklip",   desc:"オーディオブックの一節と感想をNotionの本のページへ" },
+  { id:"nomikai", repo:"Tipsee", name:"Tipsee",       desc:"注文の話から飲む量とペースを表示＋議事録" },
+  { id:"copipe", repo:"Clipchain", name:"Clipchain",       desc:"定型文のコピーと順番どおりの連続コピー" },
+  { id:"study", repo:"Lerno", name:"Lerno", desc:"資格の勉強：計画・ポモドーロ・カレンダー・確認問題・写真で質問" },
   { id:"okuru", repo:"Okuru", name:"Okuru",      desc:"ブラウザどうしでファイルを直接送る（受け取る側はログイン不要）" },
-  { id:"suikou", repo:"Suikou", name:"推敲", desc:"AIの直し案を1件ずつ採用・見送りして文章を仕上げる" },
-  { id:"menkai", repo:"MR-schedule", name:"MR schedule", desc:"面会ルールとカレンダーから訪問予定を自動で組む（現実用・提出用）" },
+  { id:"suikou", repo:"Drafinal", name:"Drafinal", desc:"AIの直し案を1件ずつ採用・見送りして文章を仕上げる" },
+  { id:"menkai", repo:"MRoute", name:"MRoute", desc:"面会ルールとカレンダーから訪問予定を自動で組む（現実用・提出用）" },
   { id:"house-builder", repo:"House-builder", name:"House builder", desc:"家づくりの間取り設計：2D・3D・建蔽率／容積率・AIで読み取り／提案／家具／完成イメージ" },
   { id:"yugen", repo:"Re-mind", name:"Re-mind", desc:"本・年間目標・日々の改善で決めたことを、あとで「やった？」と聞く" },
-  { id:"stash",         name:"ストック",     desc:"保存した記事・投稿の整理とサイトのキャンバス" },
+  { id:"stash", repo:"Mindcache",         name:"Mindcache",     desc:"保存した記事・投稿の整理とサイトのキャンバス" },
 ];
 // リポジトリ名が設定の app 名と大文字・小文字で違うアプリは repo で指定する
 const repoName = id => APPS.find(a => a.id === id)?.repo || id;
 const urlOf = id => `https://quruquruyuki.github.io/${repoName(id)}/`;
 const repoOf = id => `https://github.com/quruquruyuki/${repoName(id)}`;
 function renderGh() {
-  const all = [...APPS, { id:"app-settings", name:"共通設定", desc:"このページ" }];
+  const all = [...APPS, { id:"app-settings", repo:"Orbix", name:"Orbix", desc:"このページ" }];
   $("ghLinks").innerHTML =
     `<a href="https://github.com/quruquruyuki?tab=repositories" target="_blank" rel="noopener"><b>リポジトリ一覧</b><span>quruquruyuki</span></a>` +
     all.map(a => `<a href="${repoOf(a.id)}" target="_blank" rel="noopener"><b>${esc(a.name)}</b><span>${esc(a.id)}</span></a>`).join("");
@@ -372,7 +372,7 @@ const SERVICES = {
     ["iPhoneショートカット（リマインダー送信）", "", "MENKAI_SHORTCUT_TOKEN（合言葉）。毎朝7時にAppleリマインダーを送る"],
     ["iCloud カレンダー（アポの日程を書き込む）", "https://account.apple.com/account/manage", "ICLOUD_USERNAME・ICLOUD_APP_PASSWORD（「サインインとセキュリティ」→「アプリ用パスワード」で作ったもの）・ICLOUD_CALENDARS"],
     NOTION,
-    ["Notion Quick（日報）", "https://quruquruyuki.github.io/quick-note/", "日報を保存すると、その時刻で訪問を「済」にする"],
+    ["Jotion（日報）", "https://quruquruyuki.github.io/Jotion/", "日報を保存すると、その時刻で訪問を「済」にする"],
     ["国土地理院 住所検索", "https://msearch.gsi.go.jp/address-search/AddressSearch?q=", "登録不要。得意先・営業所の住所から位置を取る"]] },
   "house-builder": { fn:["house-builder"], svc:[ANT, ["OpenAI（完成イメージの画像）", "https://platform.openai.com/api-keys", "OPENAI_API_KEY。画像1枚 約10〜30円"],
     ["家族のアカウント", "https://supabase.com/dashboard/project/oqtyorwlrnrcyjxiassg/functions/secrets", "FAMILY_EMAILS（または HB_ALLOWED_EMAILS）に家族のログイン用メール（カンマ区切り）。案は家族で共有。案は表 hb_plans、家具は hb_furn、家族の登録は hb_members"],
