@@ -56,6 +56,8 @@
   .noai .nm b { display:block; font-size:16px; }
   .noai .nm small { color:var(--sub); font-size:12px; }
   .models { padding:0 12px 12px; }
+  .origin { font-size:13px; line-height:1.5; padding-bottom:10px; }
+  .origin b { display:block; font-size:12px; color:var(--sub); font-weight:600; margin-bottom:2px; }
   .item { border-top:1px solid var(--line); padding:10px 0 2px; }
   .item:first-child { border-top:none; padding-top:0; }
   .item .name { font-size:13px; color:var(--sub); margin-bottom:6px; }
@@ -73,7 +75,7 @@
   details.fold[open] > summary .chev { transform:rotate(90deg); }
   details.fold > .links { padding-bottom:10px; }
   .svc { margin-top:12px; padding-top:10px; border-top:1px dashed var(--line); }
-  .models > .svc:first-child { margin-top:0; padding-top:0; border-top:none; }
+  .models > .origin + .svc { margin-top:0; }
   .svc-h { font-size:12px; color:var(--sub); font-weight:600; margin:6px 0 4px; }
   .svc ul { list-style:none; margin:0; padding:0; }
   .svc li { padding:5px 0; font-size:14px; line-height:1.4; }
@@ -152,7 +154,7 @@
 
   <h2>アプリ</h2>
   <div class="apps" id="apps"></div>
-  <div class="hint" style="margin-top:8px">「開く」でアプリへ。名前をタップすると使うAIモデルを変えられます（各アプリには1分以内に反映）。</div>
+  <div class="hint" style="margin-top:8px">「開く」でアプリへ。名前をタップすると使うAIモデルを変えられます（各アプリには1分以内に反映）。名前の由来もそこにあります。Orbixは、全アプリがまわりを回る中心という意味です。</div>
 
   <h2 id="monitor">見回り</h2>
   <div class="card">
@@ -230,35 +232,35 @@ const $ = id => document.getElementById(id);
 const toast = (m, ms=2500, type) => Motion.toast(m, { ms, type: type || (ms >= 3500 ? "error" : "ok") });
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
 
-// アプリの一覧（id は共通設定の app 名＝リポジトリ名）。AIを使わないアプリは「開く」だけ
+// アプリの一覧（id は共通設定の app 名＝リポジトリ名）。AIを使わないアプリは「開く」だけ。origin は名前の由来
 const APPS = [
-  { id:"minutes", repo:"Minutes",      name:"Minutes",      desc:"録音・文字起こし（会議・セミナー・商談）" },
-  { id:"quick-note", repo:"Jotion",    name:"Jotion", desc:"Notionへのクイック入力" },
-  { id:"sake-wine-log", repo:"Brewdex", name:"Brewdex",       desc:"ワイン・日本酒などの記録" },
-  { id:"diary", repo:"Pastalk",         name:"Pastalk",         desc:"日記と過去の自分との対話" },
-  { id:"eikaiwa", repo:"Lingrow",       name:"Lingrow",       desc:"AIと話す英会話の練習" },
-  { id:"pdf-app", repo:"PDFolio",       name:"PDFolio",    desc:"PDFの閲覧・書き込み" },
-  { id:"workout-log", repo:"Gritlog",   name:"Gritlog",     desc:"筋トレ・ランの記録" },
-  { id:"stock-trader", repo:"Bullsight",  name:"Bullsight",       desc:"株の自動売買の検証" },
-  { id:"talk-coach", repo:"Sidekix",    name:"Sidekix",   desc:"商談・相談中の確認漏れや提案をその場で表示" },
-  { id:"contract-check", repo:"Finelens", name:"Finelens", desc:"契約書・保険の要点と損になりそうな条件" },
-  { id:"book-clip", repo:"Booklip",     name:"Booklip",   desc:"オーディオブックの一節と感想をNotionの本のページへ" },
-  { id:"nomikai", repo:"Tipsee", name:"Tipsee",       desc:"注文の話から飲む量とペースを表示＋議事録" },
-  { id:"copipe", repo:"Clipchain", name:"Clipchain",       desc:"定型文のコピーと順番どおりの連続コピー" },
-  { id:"study", repo:"Lerno", name:"Lerno", desc:"資格の勉強：計画・ポモドーロ・カレンダー・確認問題・写真で質問" },
-  { id:"okuru", repo:"Okuru", name:"Okuru",      desc:"ブラウザどうしでファイルを直接送る（受け取る側はログイン不要）" },
-  { id:"suikou", repo:"Drafinal", name:"Drafinal", desc:"AIの直し案を1件ずつ採用・見送りして文章を仕上げる" },
-  { id:"menkai", repo:"MRoute", name:"MRoute", desc:"面会ルールとカレンダーから訪問予定を自動で組む（現実用・提出用）" },
-  { id:"house-builder", repo:"House-builder", name:"House builder", desc:"家づくりの間取り設計：2D・3D・建蔽率／容積率・AIで読み取り／提案／家具／完成イメージ" },
-  { id:"yugen", repo:"Re-mind", name:"Re-mind", desc:"本・年間目標・日々の改善で決めたことを、あとで「やった？」と聞く" },
-  { id:"stash", repo:"Mindcache",         name:"Mindcache",     desc:"保存した記事・投稿の整理とサイトのキャンバス" },
-  { id:"payscope", repo:"Payscope", name:"Payscope", desc:"給与明細を撮ると、計算の確認と前月との違いを一枚に" },
-  { id:"wakeup", repo:"Wakelap", name:"Wakelap", desc:"5:30のライトから体を起こすまでの時間を記録" },
-  { id:"photo-toolbox", repo:"Lenskit", name:"Lenskit", desc:"撮影情報の枠つけ・配色パレットなど" },
-  { id:"kampo-kurabe", repo:"Kampare", name:"Kampare", desc:"同じ処方を各社で比べる" },
-  { id:"mindmap-voice", repo:"Speaktree", name:"Speaktree", desc:"話すとAIがマインドマップにする" },
-  { id:"bunken", repo:"Pubsevier", name:"Pubsevier", desc:"英語の論文を対訳で読む・探す・車で聞く" },
-  { id:"money-flow", repo:"Homeflow", name:"Homeflow", desc:"住まいの収支（お金の流れ）" },
+  { id:"minutes", repo:"Minutes",      name:"Minutes",      desc:"録音・文字起こし（会議・セミナー・商談）", origin:"minutes＝英語で「議事録」" },
+  { id:"quick-note", repo:"Jotion",    name:"Jotion", desc:"Notionへのクイック入力", origin:"jot（さっと書き留める）＋Notion" },
+  { id:"sake-wine-log", repo:"Brewdex", name:"Brewdex",       desc:"ワイン・日本酒などの記録", origin:"brew（醸造）＋index（索引）" },
+  { id:"diary", repo:"Pastalk",         name:"Pastalk",         desc:"日記と過去の自分との対話", origin:"past（過去）＋talk（話す）。過去の自分と話す" },
+  { id:"eikaiwa", repo:"Lingrow",       name:"Lingrow",       desc:"AIと話す英会話の練習", origin:"lingo（言葉）＋grow（伸びる）" },
+  { id:"pdf-app", repo:"PDFolio",       name:"PDFolio",    desc:"PDFの閲覧・書き込み", origin:"PDF＋portfolio（書類入れ）" },
+  { id:"workout-log", repo:"Gritlog",   name:"Gritlog",     desc:"筋トレ・ランの記録", origin:"grit（やり抜く力）＋log（記録）" },
+  { id:"stock-trader", repo:"Bullsight",  name:"Bullsight",       desc:"株の自動売買の検証", origin:"bull（強気の相場）＋sight（見通す目）" },
+  { id:"talk-coach", repo:"Sidekix",    name:"Sidekix",   desc:"商談・相談中の確認漏れや提案をその場で表示", origin:"sidekick（相棒）から" },
+  { id:"contract-check", repo:"Finelens", name:"Finelens", desc:"契約書・保険の要点と損になりそうな条件", origin:"fine print（契約書の細かい字）＋lens（レンズ）" },
+  { id:"book-clip", repo:"Booklip",     name:"Booklip",   desc:"オーディオブックの一節と感想をNotionの本のページへ", origin:"book（本）＋clip（切り抜き）" },
+  { id:"nomikai", repo:"Tipsee", name:"Tipsee",       desc:"注文の話から飲む量とペースを表示＋議事録", origin:"tipsy（ほろ酔い）＋see（見る）" },
+  { id:"copipe", repo:"Clipchain", name:"Clipchain",       desc:"定型文のコピーと順番どおりの連続コピー", origin:"clip（クリップ）＋chain（鎖）。クリップをつなぐ" },
+  { id:"study", repo:"Lerno", name:"Lerno", desc:"資格の勉強：計画・ポモドーロ・カレンダー・確認問題・写真で質問", origin:"エスペラント語で「学ぶ」" },
+  { id:"okuru", repo:"Okuru", name:"Okuru",      desc:"ブラウザどうしでファイルを直接送る（受け取る側はログイン不要）", origin:"日本語の「送る」" },
+  { id:"suikou", repo:"Drafinal", name:"Drafinal", desc:"AIの直し案を1件ずつ採用・見送りして文章を仕上げる", origin:"draft（下書き）＋final（完成）" },
+  { id:"menkai", repo:"MRoute", name:"MRoute", desc:"面会ルールとカレンダーから訪問予定を自動で組む（現実用・提出用）", origin:"MR＋route（道順）" },
+  { id:"house-builder", repo:"House-builder", name:"House builder", desc:"家づくりの間取り設計：2D・3D・建蔽率／容積率・AIで読み取り／提案／家具／完成イメージ", origin:"house（家）＋builder（建てる人）" },
+  { id:"yugen", repo:"Re-mind", name:"Re-mind", desc:"本・年間目標・日々の改善で決めたことを、あとで「やった？」と聞く", origin:"remind（思い出させる）を re（もう一度）と mind（心）に分けた形" },
+  { id:"stash", repo:"Mindcache",         name:"Mindcache",     desc:"保存した記事・投稿の整理とサイトのキャンバス", origin:"mind（頭）＋cache（しまい場所）。頭の外のしまい場所" },
+  { id:"payscope", repo:"Payscope", name:"Payscope", desc:"給与明細を撮ると、計算の確認と前月との違いを一枚に", origin:"pay（給与）＋scope（のぞいて見る道具）" },
+  { id:"wakeup", repo:"Wakelap", name:"Wakelap", desc:"5:30のライトから体を起こすまでの時間を記録", origin:"wake（起きる）＋lap（ラップタイム）。起きるまでのタイム" },
+  { id:"photo-toolbox", repo:"Lenskit", name:"Lenskit", desc:"撮影情報の枠つけ・配色パレットなど", origin:"lens（レンズ）＋kit（道具一式）" },
+  { id:"kampo-kurabe", repo:"Kampare", name:"Kampare", desc:"同じ処方を各社で比べる", origin:"Kampo（漢方）＋compare（比べる）" },
+  { id:"mindmap-voice", repo:"Speaktree", name:"Speaktree", desc:"話すとAIがマインドマップにする", origin:"speak（話す）＋tree（木）" },
+  { id:"bunken", repo:"Pubsevier", name:"Pubsevier", desc:"英語の論文を対訳で読む・探す・車で聞く", origin:"PubMed＋Elsevier（論文の検索サイトと出版社）" },
+  { id:"money-flow", repo:"Homeflow", name:"Homeflow", desc:"住まいの収支（お金の流れ）", origin:"home（住まい）＋flow（流れ）" },
 ];
 // リポジトリ名が設定の app 名と大文字・小文字で違うアプリは repo で指定する
 const repoName = id => APPS.find(a => a.id === id)?.repo || id;
@@ -406,7 +408,7 @@ function render() {
     const hasNews = rows.some(s => noticeFor(s)) || monState(a.id) === "ng";
     return `<details class="app" data-app="${a.id}"${OPEN.has(a.id) ? " open" : ""}>
       <summary><span class="chev">›</span><span class="nm"><b>${esc(a.name)}${hasNews ? '<span class="dot"></span>' : ""}</b><small>${esc(brief)}</small></span>${open}</summary>
-      <div class="models">${rows.map(itemHtml).join("")}${servicesHtml(a.id)}<a class="repo" href="${repoOf(a.id)}" target="_blank" rel="noopener">GitHub のリポジトリを開く ›</a></div></details>`;
+      <div class="models"><div class="origin"><b>名前の由来</b>${esc(a.origin)}</div>${rows.map(itemHtml).join("")}${servicesHtml(a.id)}<a class="repo" href="${repoOf(a.id)}" target="_blank" rel="noopener">GitHub のリポジトリを開く ›</a></div></details>`;
   }).join("");
   document.querySelectorAll("#apps details.app").forEach(d => {
     d.ontoggle = () => { d.open ? OPEN.add(d.dataset.app) : OPEN.delete(d.dataset.app); try { localStorage.setItem("settings-open-apps", JSON.stringify([...OPEN])); } catch {} };
