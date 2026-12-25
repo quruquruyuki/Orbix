@@ -15,6 +15,12 @@ const CORS = {
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...CORS, "Content-Type": "application/json; charset=utf-8" } });
 
+// シークレットの名前は大文字・小文字や記号の違いがあっても読めるようにする（ほかの関数と同じ読み方）
+const norm = (k: string) => k.toUpperCase().replace(/[^A-Z0-9]/g, "");
+function env(name: string): string {
+  for (const [k, v] of Object.entries(Deno.env.toObject())) if (norm(k) === norm(name)) return v.trim().replace(/^["']|["']$/g, "").trim();
+  return "";
+}
 const SB_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 const ANON = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
@@ -130,7 +136,7 @@ async function checkModel(model: string): Promise<{ ok: boolean; msg: string; pa
   const k = kind(model);
   try {
     if (model.startsWith("claude-")) {
-      const key = Deno.env.get("ANTHROPIC_API_KEY");
+      const key = env("ANTHROPIC_API_KEY");
       if (!key) return { ok: false, msg: "ANTHROPIC_API_KEY がありません", paid: false };
       const r = await withTimeout("https://api.anthropic.com/v1/messages", { method: "POST",
         headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
@@ -139,7 +145,7 @@ async function checkModel(model: string): Promise<{ ok: boolean; msg: string; pa
       return r.ok ? { ok: true, msg: "答えました", paid: true } : { ok: false, msg: `答えません（${r.status} ${String(d?.error?.message ?? "").slice(0, 80)}）`, paid: true };
     }
     if (model.startsWith("gemini-")) {
-      const key = Deno.env.get("GEMINI_API_KEY");
+      const key = env("GEMINI_API_KEY");
       if (!key) return { ok: false, msg: "GEMINI_API_KEY がありません", paid: false };
       const base = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}`;
       if (k !== "text") {
@@ -152,7 +158,7 @@ async function checkModel(model: string): Promise<{ ok: boolean; msg: string; pa
       const d = await r.json().catch(() => ({}));
       return r.ok ? { ok: true, msg: "答えました", paid: true } : { ok: false, msg: `答えません（${r.status} ${String(d?.error?.message ?? "").slice(0, 80)}）`, paid: true };
     }
-    const key = Deno.env.get("OPENAI_API_KEY");
+    const key = env("OPENAI_API_KEY");
     if (!key) return { ok: false, msg: "OPENAI_API_KEY がありません", paid: false };
     if (k !== "text") {
       const r = await withTimeout(`https://api.openai.com/v1/models/${encodeURIComponent(model)}`, { headers: { Authorization: `Bearer ${key}` } });
