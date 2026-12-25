@@ -40,34 +40,34 @@ async function allowedEmail(req: Request): Promise<string | null> {
 // fresh: OPTIONS でも本体が動く関数は呼ばず、最後に動いた時刻で見る
 type Target = { app: string; repo: string; name: string; fns: string[]; fresh?: { label: string; app: string; key: string; field?: string; hours: number }[] };
 const TARGETS: Target[] = [
-  { app: "minutes", repo: "minutes", name: "議事録", fns: ["minutes"] },
-  { app: "quick-note", repo: "quick-note", name: "Notion Quick", fns: ["quick-note"] },
-  { app: "sake-wine-log", repo: "sake-wine-log", name: "酒ログ", fns: ["read-label", "research-drink"] },
-  { app: "diary", repo: "diary", name: "日記", fns: ["diary", "diary-reminder"] },
-  { app: "eikaiwa", repo: "eikaiwa", name: "英会話", fns: ["eikaiwa"] },
-  { app: "pdf-app", repo: "pdf-app", name: "PDFノート", fns: [] },
-  { app: "workout-log", repo: "workout-log", name: "運動ログ", fns: ["workout-rest-push"] },
-  { app: "stock-trader", repo: "stock-trader", name: "株ラボ", fns: ["stock-trader", "stock-weekly", "stock-events", "stock-news", "stock-health"], fresh: [
+  { app: "minutes", repo: "Logora", name: "Logora", fns: ["minutes"] },
+  { app: "quick-note", repo: "Jotion", name: "Jotion", fns: ["quick-note"] },
+  { app: "sake-wine-log", repo: "Brewdex", name: "Brewdex", fns: ["read-label", "research-drink"] },
+  { app: "diary", repo: "Pastalk", name: "Pastalk", fns: ["diary", "diary-reminder"] },
+  { app: "eikaiwa", repo: "Lingrow", name: "Lingrow", fns: ["eikaiwa"] },
+  { app: "pdf-app", repo: "PDFolio", name: "PDFolio", fns: [] },
+  { app: "workout-log", repo: "Gritlog", name: "Gritlog", fns: ["workout-rest-push"] },
+  { app: "stock-trader", repo: "Bullsight", name: "Bullsight", fns: ["stock-trader", "stock-weekly", "stock-events", "stock-news", "stock-health"], fresh: [
     { label: "stock-news（持ち株ニュースの毎朝8時のまとめ）", app: "stock-trader", key: "news_run", field: "at", hours: 30 } ] },
-  { app: "talk-coach", repo: "talk-coach", name: "会話コーチ", fns: ["talk-coach"] },
-  { app: "contract-check", repo: "contract-check", name: "契約チェック", fns: ["contract-check"] },
-  { app: "book-clip", repo: "book-clip", name: "本クリップ", fns: ["book-clip"] },
-  { app: "nomikai", repo: "Nomikai", name: "飲み会", fns: ["nomikai"] },
-  { app: "copipe", repo: "Copipe", name: "コピペ", fns: [] },
-  { app: "study", repo: "Study", name: "勉強ノート", fns: ["study", "study-lesson", "study-push"] },
+  { app: "talk-coach", repo: "Sidekix", name: "Sidekix", fns: ["talk-coach"] },
+  { app: "contract-check", repo: "Finelens", name: "Finelens", fns: ["contract-check"] },
+  { app: "book-clip", repo: "Booklip", name: "Booklip", fns: ["book-clip"] },
+  { app: "nomikai", repo: "Tipsee", name: "Tipsee", fns: ["nomikai"] },
+  { app: "copipe", repo: "Clipchain", name: "Clipchain", fns: [] },
+  { app: "study", repo: "Lerno", name: "Lerno", fns: ["study", "study-lesson", "study-push"] },
   { app: "okuru", repo: "Okuru", name: "Okuru", fns: ["okuru"] },
-  { app: "suikou", repo: "Suikou", name: "推敲", fns: ["suikou"] },
-  { app: "menkai", repo: "MR-schedule", name: "MR schedule", fns: ["menkai"] },
+  { app: "suikou", repo: "Drafinal", name: "Drafinal", fns: ["suikou"] },
+  { app: "menkai", repo: "MRoute", name: "MRoute", fns: ["menkai"] },
   { app: "house-builder", repo: "House-builder", name: "House builder", fns: ["house-builder", "house-builder-land", "house-builder-equip", "house-builder-board", "house-builder-layout", "house-builder-paint", "house-builder-estimate"] },
   { app: "yugen", repo: "Re-mind", name: "Re-mind", fns: ["yugen", "remind-quotes"] },
-  { app: "stash", repo: "stash", name: "ストック", fns: ["stash"] },
+  { app: "stash", repo: "Mindcache", name: "Mindcache", fns: ["stash"] },
   { app: "money-flow", repo: "money-flow", name: "住まいの収支", fns: ["moneyflow"] },
   { app: "kampo-kurabe", repo: "kampo-kurabe", name: "漢方くらべ", fns: ["kampo-kurabe"] },
   { app: "bunken", repo: "bunken", name: "文献ノート", fns: ["bunken"] },
   { app: "mindmap-voice", repo: "mindmap-voice", name: "マインドマップボイス", fns: ["mindmap-voice"] },
   { app: "wakeup", repo: "wakeup-timer", name: "ウェイクアップタイマー", fns: ["wakeup"] },
   { app: "photo-toolbox", repo: "photo-toolbox", name: "写真の道具箱", fns: [] }, // 関数なし（端末の中だけで動く）
-  { app: "app-settings", repo: "app-settings", name: "共通設定", fns: ["app-settings"], fresh: [
+  { app: "app-settings", repo: "Orbix", name: "Orbix", fns: ["app-settings"], fresh: [
     { label: "update-fx（ドル円の毎朝の更新）", app: "global", key: "usd_jpy", hours: 30 },
     { label: "check-models（新しいモデルの週1回の確認）", app: "system", key: "model_check", field: "checked_at", hours: 8 * 24 + 6 } ] },
 ];
@@ -255,7 +255,7 @@ async function vapid() {
   const rows: any[] = r.ok ? await r.json() : [];
   const pub = rows.find((x) => x.name === "vapid_public")?.value, priv = rows.find((x) => x.name === "vapid_private")?.value;
   if (!pub || !priv) throw new Error("通知の鍵（VAPID）が見つかりません");
-  if (!vapidReady) { webpush.setVapidDetails("https://quruquruyuki.github.io/app-settings/", pub, priv); vapidReady = true; }
+  if (!vapidReady) { webpush.setVapidDetails("https://quruquruyuki.github.io/Orbix/", pub, priv); vapidReady = true; }
   return pub as string;
 }
 async function push(title: string, body: string) {
@@ -266,7 +266,7 @@ async function push(title: string, body: string) {
   for (const s of subs) {
     try {
       await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
-        JSON.stringify({ title, body, tag: "app-monitor", url: "https://quruquruyuki.github.io/app-settings/#monitor" }), { TTL: 6 * 3600 });
+        JSON.stringify({ title, body, tag: "app-monitor", url: "https://quruquruyuki.github.io/Orbix/#monitor" }), { TTL: 6 * 3600 });
       sent++;
     } catch (e) {
       const code = (e as { statusCode?: number }).statusCode;
