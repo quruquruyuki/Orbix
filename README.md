@@ -25,6 +25,7 @@
 ## ファイル
 
 - `index.html` … 管理ページ（GitHub Pages で公開）
+  - アプリの一覧は `APPS`。新しいアプリを足すときは `origin`（名前の由来）も書く
 - `supabase/functions/app-settings/index.ts` … 読み書き用の Edge Function
 - `supabase/functions/check-models/index.ts` … 新しいモデルの確認用の Edge Function
 - `supabase/functions/app-monitor/index.ts` … 見回りの Edge Function
