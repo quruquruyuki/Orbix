@@ -46,7 +46,7 @@ async function allowedEmail(req: Request): Promise<string | null> {
 // fresh: OPTIONS でも本体が動く関数は呼ばず、最後に動いた時刻で見る
 type Target = { app: string; repo: string; name: string; fns: string[]; fresh?: { label: string; app: string; key: string; field?: string; hours: number }[] };
 const TARGETS: Target[] = [
-  { app: "minutes", repo: "Logora", name: "Logora", fns: ["minutes"] },
+  { app: "minutes", repo: "Minutes", name: "Minutes", fns: ["minutes"] },
   { app: "quick-note", repo: "Jotion", name: "Jotion", fns: ["quick-note"] },
   { app: "sake-wine-log", repo: "Brewdex", name: "Brewdex", fns: ["read-label", "research-drink"] },
   { app: "diary", repo: "Pastalk", name: "Pastalk", fns: ["diary", "diary-reminder"] },
