@@ -252,6 +252,13 @@ const APPS = [
   { id:"house-builder", repo:"House-builder", name:"House builder", desc:"家づくりの間取り設計：2D・3D・建蔽率／容積率・AIで読み取り／提案／家具／完成イメージ" },
   { id:"yugen", repo:"Re-mind", name:"Re-mind", desc:"本・年間目標・日々の改善で決めたことを、あとで「やった？」と聞く" },
   { id:"stash", repo:"Mindcache",         name:"Mindcache",     desc:"保存した記事・投稿の整理とサイトのキャンバス" },
+  { id:"payscope", repo:"Payscope", name:"Payscope", desc:"給与明細を撮ると、計算の確認と前月との違いを一枚に" },
+  { id:"wakeup", repo:"Wakelap", name:"Wakelap", desc:"5:30のライトから体を起こすまでの時間を記録" },
+  { id:"photo-toolbox", repo:"Lenskit", name:"Lenskit", desc:"写真の道具箱：撮影情報の枠つけ・配色パレットなど" },
+  { id:"kampo-kurabe", repo:"Kampare", name:"Kampare", desc:"同じ処方を各社で比べる" },
+  { id:"mindmap-voice", repo:"Speaktree", name:"Speaktree", desc:"話すとAIがマインドマップにする" },
+  { id:"bunken", repo:"Pubsevier", name:"Pubsevier", desc:"英語の論文を対訳で読む・探す・車で聞く" },
+  { id:"money-flow", repo:"Homeflow", name:"Homeflow", desc:"住まいの収支（お金の流れ）" },
 ];
 // リポジトリ名が設定の app 名と大文字・小文字で違うアプリは repo で指定する
 const repoName = id => APPS.find(a => a.id === id)?.repo || id;

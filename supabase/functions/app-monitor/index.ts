@@ -61,12 +61,13 @@ const TARGETS: Target[] = [
   { app: "house-builder", repo: "House-builder", name: "House builder", fns: ["house-builder", "house-builder-land", "house-builder-equip", "house-builder-board", "house-builder-layout", "house-builder-paint", "house-builder-estimate"] },
   { app: "yugen", repo: "Re-mind", name: "Re-mind", fns: ["yugen", "remind-quotes"] },
   { app: "stash", repo: "Mindcache", name: "Mindcache", fns: ["stash"] },
-  { app: "money-flow", repo: "money-flow", name: "住まいの収支", fns: ["moneyflow"] },
-  { app: "kampo-kurabe", repo: "kampo-kurabe", name: "漢方くらべ", fns: ["kampo-kurabe"] },
-  { app: "bunken", repo: "bunken", name: "文献ノート", fns: ["bunken"] },
-  { app: "mindmap-voice", repo: "mindmap-voice", name: "マインドマップボイス", fns: ["mindmap-voice"] },
-  { app: "wakeup", repo: "wakeup-timer", name: "ウェイクアップタイマー", fns: ["wakeup"] },
-  { app: "photo-toolbox", repo: "photo-toolbox", name: "写真の道具箱", fns: [] }, // 関数なし（端末の中だけで動く）
+  { app: "payscope", repo: "Payscope", name: "Payscope", fns: ["payscope"] },
+  { app: "money-flow", repo: "Homeflow", name: "Homeflow", fns: ["moneyflow"] },
+  { app: "kampo-kurabe", repo: "Kampare", name: "Kampare", fns: ["kampo-kurabe"] },
+  { app: "bunken", repo: "Pubsevier", name: "Pubsevier", fns: ["bunken"] },
+  { app: "mindmap-voice", repo: "Speaktree", name: "Speaktree", fns: ["mindmap-voice"] },
+  { app: "wakeup", repo: "Wakelap", name: "Wakelap", fns: ["wakeup"] },
+  { app: "photo-toolbox", repo: "Lenskit", name: "Lenskit", fns: [] }, // 関数なし（端末の中だけで動く）
   { app: "app-settings", repo: "Orbix", name: "Orbix", fns: ["app-settings"], fresh: [
     { label: "update-fx（ドル円の毎朝の更新）", app: "global", key: "usd_jpy", hours: 30 },
     { label: "check-models（新しいモデルの週1回の確認）", app: "system", key: "model_check", field: "checked_at", hours: 8 * 24 + 6 } ] },
