@@ -128,7 +128,7 @@
   .switch input:checked::after { left:21px; }
   details.monok > summary { cursor:pointer; color:var(--blue); font-size:13px; margin-top:10px; }
 </style>
-<link rel="stylesheet" href="motion.css">
+<link rel="stylesheet" href="/motion/motion.css"><!-- 全アプリ共通の動き（quruquruyuki.github.io の motion/） -->
 <!-- 画面の拡大を止める（2本指・ダブルタップ・入力時の自動拡大） -->
 <style>html,body{touch-action:manipulation}input,textarea,select{font-size:16px !important}</style>
 <script>["gesturestart","gesturechange"].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));</script>
@@ -204,6 +204,9 @@
 
   <h2>開発</h2>
   <div class="card">
+    <div class="links" style="margin-top:10px">
+      <a href="/motion/" target="_blank" rel="noopener"><b>動きの見本</b><span>全アプリ共通の動きをためる場所</span></a>
+    </div>
     <details class="fold" data-fold="dev-supabase">
     <summary><span class="chev">›</span>Supabase（quruquruyuki's Project）</summary>
     <div class="links">
@@ -221,7 +224,7 @@
   </div>
 </main>
 
-<script src="motion.js"></script>
+<script src="/motion/motion.js"></script>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
